@@ -33,4 +33,6 @@ action:
       title: "Trigger for '{{ device_attr(trigger.entity_id, 'name') }}'"
       message: "Device '{{ device_attr(trigger.entity_id, 'name') }}' changed state from '{{ trigger.from_state.state }}' to '{{ trigger.to_state.state }}'."
       data:
-        priority: "{{ priority | int }}"      
+        priority: "{{ priority | int }}"
+        expire: 10800
+        retry: 30
