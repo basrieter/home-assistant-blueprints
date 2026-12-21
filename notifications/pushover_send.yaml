@@ -28,10 +28,14 @@ trigger: !input trigger_event
 action:
   - variables:
       priority: !input priority
+      device_name: >-
+        {{ device_attr(trigger.entity_id, 'name_by_user')
+           or device_attr(trigger.entity_id, 'name') }}
+
   - service: notify.pushover
     data:
-      title: "Trigger for '{{ device_attr(trigger.entity_id, 'name') }}'"
-      message: "Device '{{ device_attr(trigger.entity_id, 'name') }}' changed state from '{{ trigger.from_state.state }}' to '{{ trigger.to_state.state }}'."
+      title: "Trigger for '{{ device_name }}'"
+      message: "Device '{{ device_name }}' changed state from '{{ trigger.from_state.state }}' to '{{ trigger.to_state.state }}'."
       data:
         priority: "{{ priority | int }}"
         expire: 10800
