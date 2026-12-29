@@ -68,9 +68,8 @@ blueprint:
         action:
       default: []
 
-mode: parallel
-max: 10
-  
+mode: restart
+
 triggers:
   - domain: mqtt
     device_id: !input remote_device
