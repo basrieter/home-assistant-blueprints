@@ -15,6 +15,15 @@ blueprint:
           filter:
             - integration: mqtt
 
+    target_light:
+      name: Default Light
+      description: The default light controlled by this remote
+      selector:
+        entity:
+          filter:
+            - domain: light
+          multiple: false
+
     action_toggle:
       name: Central Button Click
       description: Action to perform on clicking the central (power) button
@@ -107,6 +116,9 @@ blueprint:
       default: []
 
 mode: restart
+
+variables:
+  target_light: !input target_light
 
 triggers:
   - trigger: device
@@ -208,6 +220,13 @@ actions:
           - condition: trigger
             id: toggle
         sequence: !input action_toggle
+
+      - conditions:
+          - condition: state
+            entity_id: !input target_light
+            state: "off"
+        sequence:
+          - stop: "Default light is off"
 
       - conditions:
           - condition: trigger
