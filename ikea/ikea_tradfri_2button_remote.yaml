@@ -1,0 +1,146 @@
+blueprint:
+  name: IKEA On/Off Remote Actions
+  description: >-
+    This blueprint allows you to easily configure actions for the 5
+    possible button events on the IKEA On/Off remote.
+    Supports both light and switch entities.
+    Brightness actions are ignored when the target is off
+    or when the target is a switch.
+  domain: automation
+
+  input:
+    remote_device:
+      name: Remote Device
+      description: The MQTT device created by Zigbee2MQTT
+      selector:
+        device:
+          filter:
+            - integration: mqtt
+
+    target_entity:
+      name: Default Entity
+      description: The default light or switch controlled by this remote
+      selector:
+        entity:
+          filter:
+            - domain: light
+            - domain: switch
+          multiple: false
+
+    action_on:
+      name: On Click
+      description: Action to perform on clicking the on button
+      selector:
+        action:
+      default: []
+
+    action_off:
+      name: Off Click
+      description: Action to perform on clicking the off button
+      selector:
+        action:
+      default: []
+
+    action_brightness_move_up:
+      name: Brightness Up Hold
+      description: Action to perform on holding the on button
+      selector:
+        action:
+      default: []
+
+    action_brightness_move_down:
+      name: Brightness Down Hold
+      description: Action to perform on holding the off button
+      selector:
+        action:
+      default: []
+
+    action_brightness_stop:
+      name: Brightness Release
+      description: Action to perform on releasing either held button
+      selector:
+        action:
+      default: []
+
+mode: restart
+
+variables:
+  target_entity: !input target_entity
+
+triggers:
+  - trigger: device
+    domain: mqtt
+    device_id: !input remote_device
+    type: action
+    subtype: "on"
+    id: "on"
+
+  - trigger: device
+    domain: mqtt
+    device_id: !input remote_device
+    type: action
+    subtype: "off"
+    id: "off"
+
+  - trigger: device
+    domain: mqtt
+    device_id: !input remote_device
+    type: action
+    subtype: brightness_move_up
+    id: brightness_move_up
+
+  - trigger: device
+    domain: mqtt
+    device_id: !input remote_device
+    type: action
+    subtype: brightness_move_down
+    id: brightness_move_down
+
+  - trigger: device
+    domain: mqtt
+    device_id: !input remote_device
+    type: action
+    subtype: brightness_stop
+    id: brightness_stop
+
+conditions: []
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: "on"
+        sequence: !input action_on
+
+      - conditions:
+          - condition: trigger
+            id: "off"
+        sequence: !input action_off
+
+      - conditions:
+          - condition: state
+            entity_id: !input target_entity
+            state: "off"
+        sequence:
+          - stop: "Default entity is off"
+
+      - conditions:
+          - condition: template
+            value_template: "{{ target_entity.startswith('switch.') }}"
+        sequence:
+          - stop: "Default entity does not support brightness"
+
+      - conditions:
+          - condition: trigger
+            id: brightness_move_up
+        sequence: !input action_brightness_move_up
+
+      - conditions:
+          - condition: trigger
+            id: brightness_move_down
+        sequence: !input action_brightness_move_down
+
+      - conditions:
+          - condition: trigger
+            id: brightness_stop
+        sequence: !input action_brightness_stop
